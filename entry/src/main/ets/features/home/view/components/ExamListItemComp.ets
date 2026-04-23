@@ -1,0 +1,85 @@
+/**
+ * 首页推荐列表中的试卷卡片子组件
+ * 点击后跳转到答题详情页（EXAM_DETAIL）
+ */
+import CommonConstants from '../../../../common/constants/CommonConstants'
+import { ExamItem } from '../../../../common/mock/dto/ExamItem'
+import { RouteConstants } from '../../../../common/constants/RouteConstants'
+
+@ComponentV2
+export struct ExamListItemComp {
+  // 导航栈由父组件注入（避免在子组件内 @Consumer 捕获不明栈）
+  @Param @Require pageStack: NavPathStack
+  // 试卷数据
+  @Param @Require exam: ExamItem
+
+  build() {
+    Row() {
+      // 左侧：试卷图标
+      Image($r('app.media.exam_icon'))
+        .height(CommonConstants.FULL_PARENT)
+        .aspectRatio(1)
+
+      // 中间：标题 + 进度
+      Column() {
+        Text(this.exam.title)
+          .fontSize(CommonConstants.EXAM_ITEM_TITLE_FONT_SIZE)
+          .fontWeight(FontWeight.Bold)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+        Column({ space: CommonConstants.ITEM_SPACE_SMALL }) {
+          Text(
+            `${this.exam.answeredQuestions}/${this.exam.totalQuestions}题 | ` +
+            `已做进度：${this.progressPercent()}%`
+          )
+            .fontColor($r('app.color.progress_text_color'))
+            .fontSize(CommonConstants.EXAM_ITEM_PROGRESS_FONT_SIZE)
+            .width(CommonConstants.FULL_PARENT)
+
+          Progress({
+            value: this.exam.answeredQuestions,
+            total: this.exam.totalQuestions === 0 ? 1 : this.exam.totalQuestions
+          })
+            .width(CommonConstants.FULL_PARENT)
+        }
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+      .justifyContent(FlexAlign.SpaceBetween)
+      .height(CommonConstants.FULL_PARENT)
+      .margin({
+        left: CommonConstants.EXAM_ITEM_MARGIN,
+        right: CommonConstants.EXAM_ITEM_MARGIN
+      })
+
+      // 右侧：开始做题按钮
+      Button($r('app.string.begin_exam'))
+        .width(CommonConstants.EXAM_ITEM_BUTTON_WIDTH)
+        .height(CommonConstants.EXAM_ITEM_BUTTON_HEIGHT)
+        .fontSize(CommonConstants.EXAM_ITEM_BUTTON_FONT_SIZE)
+        .backgroundColor($r('app.color.exam_button_bgc'))
+        .onClick(() => {
+          // 跳转到答题详情页（EXAM_DETAIL 路由会在 V7 阶段注册）
+          this.pageStack.pushPath({
+            name: RouteConstants.EXAM_DETAIL,
+            param: this.exam.id
+          })
+        })
+    }
+    .width(CommonConstants.FULL_PARENT)
+    .height(CommonConstants.EXAM_LIST_ITEM_HEIGHT)
+    .alignItems(VerticalAlign.Center)
+    .padding(CommonConstants.EXAM_LIST_ITEM_PADDING)
+    .backgroundColor(Color.White)
+    .borderRadius(CommonConstants.EXAM_ITEM_BORDER_RADIUS)
+  }
+
+  // 计算完成进度百分比
+  private progressPercent(): number {
+    if (this.exam.totalQuestions === 0) {
+      return 0
+    }
+    return Math.floor(this.exam.answeredQuestions / this.exam.totalQuestions * 100)
+  }
+}

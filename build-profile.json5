@@ -1,0 +1,56 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\Xyr18\\.ohos\\config\\default_ZhiTiTong_MVVM_LffSOcTSo-s1kjeal1smo4nbESfHqxdjaeyFJY1miiY=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B54BDD57074364C30F552B746907FD1E077FD9D97DE19B5548F253AC119E1DD20C7EB676EE34C69",
+          "profile": "C:\\Users\\Xyr18\\.ohos\\config\\default_ZhiTiTong_MVVM_LffSOcTSo-s1kjeal1smo4nbESfHqxdjaeyFJY1miiY=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\Xyr18\\.ohos\\config\\default_ZhiTiTong_MVVM_LffSOcTSo-s1kjeal1smo4nbESfHqxdjaeyFJY1miiY=.p12",
+          "storePassword": "0000001B9F37B5C576CCF58CB62AAE678CCBF53EB850152661D95FA46444DB90A77FB60328E93132E81EA4"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "6.0.2(22)",
+        "compatibleSdkVersion": "6.0.2(22)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

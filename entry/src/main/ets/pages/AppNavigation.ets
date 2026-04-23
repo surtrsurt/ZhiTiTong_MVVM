@@ -1,0 +1,65 @@
+// 应用唯一入口页面（唯一 @Entry）
+// RootDomain 只负责：创建根栈 pageStack + 注册根路由
+//
+// 架构说明（V4 起调整）：
+//   早期设计是每个 Tab 自持域栈（homeStack/examStack/mineStack），
+//   但详情页（习题列表/答题详情/答题结果/用户中心）的体验要求"覆盖 Tabs"，
+//   所以统一上提到根栈。MainPage 本身是根栈上的一个 NavDestination，
+//   push 详情页时会直接盖住 MainPage（含 Tabs），形成沉浸式体验。
+
+import { RouteConstants } from '../common/constants/RouteConstants'
+import { MainPage } from './MainPage'
+import { LoginPage } from '../features/login/view/LoginPage'
+import { ExamListPage } from '../features/exam/list/view/ExamListPage'
+import { ExamDetailPage } from '../features/exam/detail/view/ExamDetailPage'
+import { AnswerResultPage } from '../features/exam/result/view/AnswerResultPage'
+
+@Entry
+@ComponentV2
+struct AppNavigation {
+  // 根栈（RootDomain）。全局级导航统一操作这一个栈
+  @Provider('pageStack') pageStack: NavPathStack = new NavPathStack()
+
+  // 根路由注册
+  // 注意：页面组件只能在 @Builder 的 UI 上下文创建
+  @Builder
+  RootRouter(name: string, param: Object) {
+    if (name === RouteConstants.MAIN) {
+      MainPage()
+    } else if (name === RouteConstants.LOGIN) {
+      LoginPage()
+    } else if (name === RouteConstants.EXAM_LIST) {
+      // V6：习题列表（按科目）
+      ExamListPage({ pageStack: this.pageStack })
+    } else if (name === RouteConstants.EXAM_DETAIL) {
+      // V7：答题详情
+      ExamDetailPage({ pageStack: this.pageStack })
+    } else if (name === RouteConstants.ANSWER_RESULT) {
+      // V8：答题结果
+      AnswerResultPage({ pageStack: this.pageStack })
+    } else if (name === RouteConstants.USER_CENTER) {
+      // TODO(V9)：替换为 UserCenterPage({ pageStack: this.pageStack })
+      NavDestination() {
+        Column() {
+          Text('用户中心页（V9 将实现）')
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.Center)
+      }
+      .title('用户中心')
+    }
+  }
+
+  build() {
+    // 首屏分流：这里简化为直接进入主页面
+    Navigation(this.pageStack) {
+      LoginPage()
+    }
+    .mode(NavigationMode.Stack)
+    .navDestination(this.RootRouter)
+    .hideTitleBar(true)
+  }
+}
