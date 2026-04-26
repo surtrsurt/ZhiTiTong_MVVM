@@ -7,7 +7,7 @@
 //   所以统一上提到根栈。MainPage 本身是根栈上的一个 NavDestination，
 //   push 详情页时会直接盖住 MainPage（含 Tabs），形成沉浸式体验。
 
-import { RouteConstants } from '../common/constants/RouteConstants'
+import { RouteConstants } from '@zhititong/common'
 import { MainPage } from './MainPage'
 import { LoginPage } from '../features/login/view/LoginPage'
 import { ExamListPage } from '../features/exam/list/view/ExamListPage'

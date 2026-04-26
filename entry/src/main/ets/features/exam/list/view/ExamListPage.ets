@@ -11,10 +11,10 @@
  * 导航栈：通过 @Param 从父 Builder（AppNavigation.RootRouter）注入根栈，
  *        与 V4/V5 保持"子组件由上级显式注入栈"的一致风格
  */
-import CommonConstants from '../../../../common/constants/CommonConstants'
-import { ExamTitleComp } from '../../../../common/components/ExamTitleComp'
-import { RouteConstants } from '../../../../common/constants/RouteConstants'
-import { ExamItem } from '../../../../common/mock/dto/ExamItem'
+import { CommonConstants } from '@zhititong/common'
+import { ExamTitleComp } from '@zhititong/common'
+import { RouteConstants } from '@zhititong/common'
+import { ExamItem } from '@zhititong/common'
 import { ExamListViewModel } from '../viewModel/ExamListViewModel'
 import { ExamListItemComp } from './components/ExamListItemComp'
 

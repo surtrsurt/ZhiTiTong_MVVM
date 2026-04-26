@@ -9,9 +9,9 @@
  *   - 这里没有真实的登录态 / 登出 API，"登出"动作仅由页面层负责清栈回到登录页。
  *     实际项目中，登出通常还要清 Token、清本地存储，这些内容同学们在项目6会接触
  */
-import { BaseViewModel } from '../../../common/base/BaseViewModel'
-import { UserStats } from '../../../common/mock/dto/UserStats'
-import { mockStore } from '../../../common/mock/MockStore'
+import { BaseViewModel } from '@zhititong/common'
+import { UserStats } from '@zhititong/common'
+import { mockStore } from '@zhititong/common'
 
 @ObservedV2
 export class UserCenterViewModel extends BaseViewModel {

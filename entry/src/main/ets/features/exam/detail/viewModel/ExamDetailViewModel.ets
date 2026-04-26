@@ -11,11 +11,11 @@
  *   自己的 @Trace 字段负责观测，所以 mockStore.submitAnswer 直接改字段
  *   就能触发 UI 刷新，不需要再整体重新赋值 questionList。
  */
-import { BaseViewModel } from '../../../../common/base/BaseViewModel'
-import { AnswerResult } from '../../../../common/mock/dto/AnswerResult'
-import { ExamItem } from '../../../../common/mock/dto/ExamItem'
-import { QuestionItem } from '../../../../common/mock/dto/QuestionItem'
-import { mockStore } from '../../../../common/mock/MockStore'
+import { BaseViewModel } from '@zhititong/common'
+import { AnswerResult } from '@zhititong/common'
+import { ExamItem } from '@zhititong/common'
+import { QuestionItem } from '@zhititong/common'
+import { mockStore } from '@zhititong/common'
 
 @ObservedV2
 export class ExamDetailViewModel extends BaseViewModel {

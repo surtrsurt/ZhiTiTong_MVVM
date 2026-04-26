@@ -2,9 +2,9 @@
  * 首页 ViewModel
  * 负责管理首页推荐试卷列表的数据状态
  */
-import { BaseViewModel } from '../../../common/base/BaseViewModel'
-import { ExamItem } from '../../../common/mock/dto/ExamItem'
-import { mockStore } from '../../../common/mock/MockStore'
+import { BaseViewModel } from '@zhititong/common'
+import { ExamItem } from '@zhititong/common'
+import { mockStore } from '@zhititong/common'
 
 @ObservedV2
 export class HomeViewModel extends BaseViewModel {

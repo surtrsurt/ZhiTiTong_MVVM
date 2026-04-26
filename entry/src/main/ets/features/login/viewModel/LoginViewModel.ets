@@ -2,9 +2,9 @@
  * 登录/注册 ViewModel
  * 负责处理登录和注册的业务逻辑和状态管理
  */
-import { BaseViewModel } from '../../../common/base/BaseViewModel'
-import { Result } from '../../../common/base/Result'
-import { ValidationUtil } from '../../../common/utils/ValidationUtil'
+import { BaseViewModel } from '@zhititong/common'
+import { Result } from '@zhititong/common'
+import { ValidationUtil } from '@zhititong/common'
 import { LoginResponseModel, UserInfoModel } from '../model/LoginResponseModel'
 
 @ObservedV2

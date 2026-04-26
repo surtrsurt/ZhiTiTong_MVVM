@@ -2,9 +2,9 @@
  * 科目列表 ViewModel
  * 负责从 MockStore 获取所有科目，供 ExamSubjectPage 渲染
  */
-import { BaseViewModel } from '../../../../common/base/BaseViewModel'
-import { SubjectItem } from '../../../../common/mock/dto/SubjectItem'
-import { mockStore } from '../../../../common/mock/MockStore'
+import { BaseViewModel } from '@zhititong/common'
+import { SubjectItem } from '@zhititong/common'
+import { mockStore } from '@zhititong/common'
 
 @ObservedV2
 export class SubjectListViewModel extends BaseViewModel {

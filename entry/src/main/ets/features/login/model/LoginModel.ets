@@ -1,7 +1,7 @@
 /**
  * 登录请求参数模型
  */
-export class LoginModel {
+export class loginmodel {
   username: string = ''
   password: string = ''
 }

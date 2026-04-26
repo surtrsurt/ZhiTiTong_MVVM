@@ -1,0 +1,33 @@
+/**
+ * @zhititong/common 公共能力模块统一出口
+ *
+ * 本模块对外暴露的所有类、方法、常量、组件、Mock 数据均集中在此声明，
+ * 消费方统一通过 `import { X } from '@zhititong/common'` 引用。
+ */
+
+// 基类
+export { BaseViewModel } from './src/main/ets/base/BaseViewModel';
+export { Result } from './src/main/ets/base/Result';
+
+// 常量
+export { CommonConstants } from './src/main/ets/constants/CommonConstants';
+export { RouteConstants } from './src/main/ets/constants/RouteConstants';
+
+// 日志
+export { Logger } from './src/main/ets/log/Logger';
+
+// 工具
+export { showToast } from './src/main/ets/utils/Toast';
+export { ValidationResult, ValidationUtil } from './src/main/ets/utils/ValidationUtil';
+
+// Mock 数据
+export { mockStore } from './src/main/ets/mock/MockStore';
+export { AnswerResult } from './src/main/ets/mock/dto/AnswerResult';
+export { ExamItem } from './src/main/ets/mock/dto/ExamItem';
+export { QuestionItem } from './src/main/ets/mock/dto/QuestionItem';
+export { SubjectItem } from './src/main/ets/mock/dto/SubjectItem';
+export { UserStats } from './src/main/ets/mock/dto/UserStats';
+
+// UI 组件
+export { CustomInputComp } from './src/main/ets/components/CustomInputComp';
+export { ExamTitleComp } from './src/main/ets/components/ExamTitleComp';

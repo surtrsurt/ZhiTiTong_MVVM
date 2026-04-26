@@ -1,0 +1,9 @@
+{
+  "name": "@zhititong/common",
+  "version": "1.0.0",
+  "description": "智题通公共能力模块：基类、常量、工具、模型、Mock 数据等",
+  "main": "Index.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {}
+}

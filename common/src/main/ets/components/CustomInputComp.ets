@@ -2,7 +2,7 @@
  * 自定义输入框组件
  * 支持图标、占位符、密码输入等功能
  */
-import CommonConstants from '../constants/CommonConstants'
+import { CommonConstants } from '../constants/CommonConstants'
 
 @ComponentV2
 export struct CustomInputComp {

@@ -13,11 +13,11 @@
  *   - 点击"重新刷题" → 先 resetExam 清空作答，再 pop({ refresh: true })，V7 重新加载
  *   - 点击返回       → removeByName('ExamDetail') 跳过中间 V7，直接回到来源页（V4/V6）
  */
-import CommonConstants from '../../../../common/constants/CommonConstants'
-import { ExamTitleComp } from '../../../../common/components/ExamTitleComp'
-import { RouteConstants } from '../../../../common/constants/RouteConstants'
-import { AnswerResult } from '../../../../common/mock/dto/AnswerResult'
-import { QuestionItem } from '../../../../common/mock/dto/QuestionItem'
+import { CommonConstants } from '@zhititong/common'
+import { ExamTitleComp } from '@zhititong/common'
+import { RouteConstants } from '@zhititong/common'
+import { AnswerResult } from '@zhititong/common'
+import { QuestionItem } from '@zhititong/common'
 import { AnswerResultViewModel } from '../viewModel/AnswerResultViewModel'
 
 @ComponentV2

@@ -2,9 +2,9 @@
  * 科目网格中的单个科目卡片
  * 点击"开始做题"按钮跳转到该科目下的考卷列表页（EXAM_LIST）
  */
-import CommonConstants from '../../../../../common/constants/CommonConstants'
-import { SubjectItem } from '../../../../../common/mock/dto/SubjectItem'
-import { RouteConstants } from '../../../../../common/constants/RouteConstants'
+import { CommonConstants } from '@zhititong/common'
+import { SubjectItem } from '@zhititong/common'
+import { RouteConstants } from '@zhititong/common'
 
 @ComponentV2
 export struct SubjectItemComp {

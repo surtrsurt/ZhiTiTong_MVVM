@@ -5,7 +5,7 @@
 // 三个 Tab 内容直接是 @ComponentV2 子组件，不再各自嵌套 Navigation，
 // 所有跨 Tab 的详情页统一由 AppNavigation 的根栈接管
 
-import CommonConstants from '../common/constants/CommonConstants'
+import { CommonConstants } from '@zhititong/common'
 import { HomeTabContent } from '../features/home/view/HomeTabContent'
 import { ExamSubjectPage } from '../features/exam/subject/view/ExamSubjectPage'
 import { MinePage } from '../features/mine/view/MinePage'

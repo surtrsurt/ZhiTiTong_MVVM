@@ -13,9 +13,9 @@
  *       answeredQuestions > 0 → 蓝色"✓ 已学习"
  *       否则                   → 灰色"暂未学习"
  */
-import CommonConstants from '../../../../../common/constants/CommonConstants'
-import { RouteConstants } from '../../../../../common/constants/RouteConstants'
-import { ExamItem } from '../../../../../common/mock/dto/ExamItem'
+import { CommonConstants } from '@zhititong/common'
+import { RouteConstants } from '@zhititong/common'
+import { ExamItem } from '@zhititong/common'
 
 @ComponentV2
 export struct ExamListItemComp {

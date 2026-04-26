@@ -10,7 +10,7 @@
  *   - 返回动作通过 @Event backAction 上抛给父组件处理
  *     （由父组件决定调用 pageStack.pop() 还是其他逻辑）
  */
-import CommonConstants from '../constants/CommonConstants'
+import { CommonConstants } from '../constants/CommonConstants'
 
 @ComponentV2
 export struct ExamTitleComp {

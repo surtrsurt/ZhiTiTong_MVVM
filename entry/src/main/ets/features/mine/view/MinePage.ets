@@ -11,8 +11,8 @@
  *   - 不做字体大小设置（AppStorageV2 是第 5 章内容，暂不引入）
  *   - 登出仅清空根栈，让默认的 LoginPage 重新露出；真实项目还会清 Token 等
  */
-import CommonConstants from '../../../common/constants/CommonConstants'
-import { showToast } from '../../../common/utils/Toast'
+import { CommonConstants } from '@zhititong/common'
+import { showToast } from '@zhititong/common'
 import { UserCenterViewModel } from '../viewModel/UserCenterViewModel'
 
 @ComponentV2

@@ -6,8 +6,8 @@
 //   但方案 B 决定把所有详情页统一挂到根栈（AppNavigation），
 //   所以这里只做 UI 展示，点击科目时 push 到根栈上的 EXAM_LIST
 
-import CommonConstants from '../../../../common/constants/CommonConstants'
-import { SubjectItem } from '../../../../common/mock/dto/SubjectItem'
+import { CommonConstants } from '@zhititong/common'
+import { SubjectItem } from '@zhititong/common'
 import { SubjectListViewModel } from '../viewModel/SubjectListViewModel'
 import { SubjectItemComp } from './components/SubjectItemComp'
 

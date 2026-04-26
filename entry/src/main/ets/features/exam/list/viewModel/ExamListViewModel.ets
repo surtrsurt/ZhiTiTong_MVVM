@@ -2,9 +2,9 @@
  * 考卷列表 ViewModel（V6）
  * 负责管理某个科目下的考卷列表数据状态
  */
-import { BaseViewModel } from '../../../../common/base/BaseViewModel'
-import { ExamItem } from '../../../../common/mock/dto/ExamItem'
-import { mockStore } from '../../../../common/mock/MockStore'
+import { BaseViewModel } from '@zhititong/common'
+import { ExamItem } from '@zhititong/common'
+import { mockStore } from '@zhititong/common'
 
 @ObservedV2
 export class ExamListViewModel extends BaseViewModel {

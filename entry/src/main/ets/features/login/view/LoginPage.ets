@@ -2,10 +2,10 @@
  * 登录注册页面（View层）
  * 包含登录和注册两个Tab，只实现登录的VM层业务逻辑
  */
-import CommonConstants from '../../../common/constants/CommonConstants'
-import { RouteConstants } from '../../../common/constants/RouteConstants'
-import { CustomInputComp } from '../../../common/components/CustomInputComp'
-import { showToast } from '../../../common/utils/Toast'
+import { CommonConstants } from '@zhititong/common'
+import { RouteConstants } from '@zhititong/common'
+import { CustomInputComp } from '@zhititong/common'
+import { showToast } from '@zhititong/common'
 import { LoginViewModel } from '../viewModel/LoginViewModel'
 
 @ComponentV2

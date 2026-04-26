@@ -2,9 +2,9 @@
  * 首页推荐列表中的试卷卡片子组件
  * 点击后跳转到答题详情页（EXAM_DETAIL）
  */
-import CommonConstants from '../../../../common/constants/CommonConstants'
-import { ExamItem } from '../../../../common/mock/dto/ExamItem'
-import { RouteConstants } from '../../../../common/constants/RouteConstants'
+import { CommonConstants } from '@zhititong/common'
+import { ExamItem } from '@zhititong/common'
+import { RouteConstants } from '@zhititong/common'
 
 @ComponentV2
 export struct ExamListItemComp {

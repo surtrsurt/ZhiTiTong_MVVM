@@ -6,8 +6,8 @@
  * 点击推荐试卷后需要跳转到答题详情页，而答题详情页注册在根栈，
  * 所以这里 @Consumer 的是 AppNavigation 持有的根栈 pageStack
  */
-import CommonConstants from '../../../common/constants/CommonConstants'
-import { ExamItem } from '../../../common/mock/dto/ExamItem'
+import { CommonConstants } from '@zhititong/common'
+import { ExamItem } from '@zhititong/common'
 import { HomeViewModel } from '../viewModel/HomeViewModel'
 import { ExamListItemComp } from './components/ExamListItemComp'
 

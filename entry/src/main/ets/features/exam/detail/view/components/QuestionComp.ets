@@ -16,8 +16,8 @@
  *   mockStore.submitAnswer 改字段 → @Trace 触发本组件重建 → bgColorOf / fontColorOf
  *   重新求值，实现选项颜色的实时变化
  */
-import CommonConstants from '../../../../../common/constants/CommonConstants'
-import { QuestionItem } from '../../../../../common/mock/dto/QuestionItem'
+import { CommonConstants } from '@zhititong/common'
+import { QuestionItem } from '@zhititong/common'
 
 @ComponentV2
 export struct QuestionComp {

@@ -1,7 +1,7 @@
 /**
  * Common constants for all features.
  */
-export default class CommonConstants {
+export class CommonConstants {
   // Tab 相关常量
   static readonly TAB_HEIGHT = 46;
   static readonly TAB_TEXT_SIZE = 18;

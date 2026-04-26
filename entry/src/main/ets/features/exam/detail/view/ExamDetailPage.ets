@@ -15,12 +15,12 @@
  *   currentIndex → 当前显示第几题（0-based）
  *   previewMode  → 是否处于 V8 回跳的"题目回顾"模式（只读，不再触发作答）
  */
-import CommonConstants from '../../../../common/constants/CommonConstants'
-import { ExamTitleComp } from '../../../../common/components/ExamTitleComp'
-import { RouteConstants } from '../../../../common/constants/RouteConstants'
+import { CommonConstants } from '@zhititong/common'
+import { ExamTitleComp } from '@zhititong/common'
+import { RouteConstants } from '@zhititong/common'
 import { ExamDetailViewModel } from '../viewModel/ExamDetailViewModel'
 import { QuestionComp } from './components/QuestionComp'
-import { showToast } from '../../../../common/utils/Toast'
+import { showToast } from '@zhititong/common'
 
 // V8 通过 pop 回传的结果对象结构
 interface ExamDetailPopResult {

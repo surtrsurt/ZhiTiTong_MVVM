@@ -11,9 +11,9 @@
  *   在交卷那一刻就已经是"历史快照"。这里把 answerResult 作为 @Trace 字段
  *   放在 ViewModel 里，方便后续视图层读取得分、题目数组等信息。
  */
-import { BaseViewModel } from '../../../../common/base/BaseViewModel'
-import { AnswerResult } from '../../../../common/mock/dto/AnswerResult'
-import { mockStore } from '../../../../common/mock/MockStore'
+import { BaseViewModel } from '@zhititong/common'
+import { AnswerResult } from '@zhititong/common'
+import { mockStore } from '@zhititong/common'
 
 @ObservedV2
 export class AnswerResultViewModel extends BaseViewModel {
