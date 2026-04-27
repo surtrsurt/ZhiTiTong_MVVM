@@ -5,6 +5,8 @@
 import { CommonConstants } from '@zhititong/common'
 import { ExamItem } from '@zhititong/common'
 import { RouteConstants } from '@zhititong/common'
+import { FontSetting, StateKeys } from '@zhititong/common'
+import { PersistenceV2 } from '@kit.ArkUI'
 
 @ComponentV2
 export struct ExamListItemComp {
@@ -12,6 +14,11 @@ export struct ExamListItemComp {
   @Param @Require pageStack: NavPathStack
   // 试卷数据
   @Param @Require exam: ExamItem
+
+  // 全局字号设置：标题字号叠加 this.font.fontSize 实时响应
+  @Local font: FontSetting = PersistenceV2.connect(
+    FontSetting, StateKeys.FONT_SETTING, () => new FontSetting()
+  )!
 
   build() {
     Row() {
@@ -23,7 +30,7 @@ export struct ExamListItemComp {
       // 中间：标题 + 进度
       Column() {
         Text(this.exam.title)
-          .fontSize(CommonConstants.EXAM_ITEM_TITLE_FONT_SIZE)
+          .fontSize(CommonConstants.EXAM_ITEM_TITLE_FONT_SIZE + this.font.fontSize)
           .fontWeight(FontWeight.Bold)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })

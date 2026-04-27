@@ -18,6 +18,8 @@
  */
 import { CommonConstants } from '@zhititong/common'
 import { QuestionItem } from '@zhititong/common'
+import { FontSetting, StateKeys } from '@zhititong/common'
+import { PersistenceV2 } from '@kit.ArkUI'
 
 @ComponentV2
 export struct QuestionComp {
@@ -29,6 +31,11 @@ export struct QuestionComp {
   @Param previewMode: boolean = false
   // 选项点击回调（仅未作答、非预览模式时派发）
   @Event onSelectOption: (option: string) => void = () => {}
+
+  // 全局字号设置：题干/选项/反馈/解析均叠加 this.font.fontSize 实时响应
+  @Local font: FontSetting = PersistenceV2.connect(
+    FontSetting, StateKeys.FONT_SETTING, () => new FontSetting()
+  )!
 
   // 选项字母前缀：A B C D …
   private readonly alphabet: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -43,7 +50,7 @@ export struct QuestionComp {
 
       // 题干
       Text(`${this.index + 1}. ${this.question.question}`)
-        .fontSize(CommonConstants.QUESTION_TEXT_SIZE)
+        .fontSize(CommonConstants.QUESTION_TEXT_SIZE + this.font.fontSize)
         .width(CommonConstants.FULL_PARENT)
 
       // 选项列表
@@ -53,7 +60,7 @@ export struct QuestionComp {
           .height(CommonConstants.QUESTION_OPTION_HEIGHT)
           .padding({ left: CommonConstants.QUESTION_OPTION_PADDING })
           .borderRadius(CommonConstants.QUESTION_OPTION_RADIUS)
-          .fontSize(CommonConstants.QUESTION_OPTION_TEXT_SIZE)
+          .fontSize(CommonConstants.QUESTION_OPTION_TEXT_SIZE + this.font.fontSize)
           .fontColor(this.fontColorOf(option))
           .backgroundColor(this.bgColorOf(option))
           .onClick(() => this.onOptionClick(option))
@@ -69,7 +76,7 @@ export struct QuestionComp {
               .fontColor($r('app.color.right_answer_font_color'))
               .fontWeight(FontWeight.Bold)
           }
-          .fontSize(CommonConstants.QUESTION_FEEDBACK_TEXT_SIZE)
+          .fontSize(CommonConstants.QUESTION_FEEDBACK_TEXT_SIZE + this.font.fontSize)
 
           Text() {
             Span('已选答案：')
@@ -80,7 +87,7 @@ export struct QuestionComp {
                 : $r('app.color.wrong_answer_font_color'))
               .fontWeight(FontWeight.Bold)
           }
-          .fontSize(CommonConstants.QUESTION_FEEDBACK_TEXT_SIZE)
+          .fontSize(CommonConstants.QUESTION_FEEDBACK_TEXT_SIZE + this.font.fontSize)
         }
         .width(CommonConstants.FULL_PARENT)
         .justifyContent(FlexAlign.SpaceBetween)
@@ -94,7 +101,7 @@ export struct QuestionComp {
             Span(this.question.analysis)
               .fontColor($r('app.color.un_font_color'))
           }
-          .fontSize(CommonConstants.QUESTION_ANALYSIS_TEXT_SIZE)
+          .fontSize(CommonConstants.QUESTION_ANALYSIS_TEXT_SIZE + this.font.fontSize)
           .width(CommonConstants.FULL_PARENT)
           .padding({ top: CommonConstants.ITEM_SPACE_SMALL })
         }

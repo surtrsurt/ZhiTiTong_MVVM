@@ -12,6 +12,10 @@ export { Result } from './src/main/ets/base/Result';
 // 常量
 export { CommonConstants } from './src/main/ets/constants/CommonConstants';
 export { RouteConstants } from './src/main/ets/constants/RouteConstants';
+export { StateKeys } from './src/main/ets/constants/StateKeys';
+
+// 状态模型
+export { FontSetting, FONT_LEVELS, FontLevel } from './src/main/ets/models/FontSetting';
 
 // 日志
 export { Logger } from './src/main/ets/log/Logger';
