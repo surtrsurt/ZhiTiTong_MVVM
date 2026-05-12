@@ -8,6 +8,16 @@
 // 基类
 export { BaseViewModel } from './src/main/ets/base/BaseViewModel';
 export { Result } from './src/main/ets/base/Result';
+export { BaseService, ApiResponse } from './src/main/ets/base/BaseService';
+
+// 全局配置
+export { AppConfig } from './src/main/ets/config/AppConfig';
+
+// 网络层
+export { HttpClient } from './src/main/ets/network/HttpClient';
+export { httpClient, setTokenProvider } from './src/main/ets/network/http';
+export { TokenInterceptor, LoggingInterceptor, TokenProvider } from './src/main/ets/network/interceptors';
+export { RequestConfig, HttpResult, Interceptor } from './src/main/ets/network/types';
 
 // 常量
 export { CommonConstants } from './src/main/ets/constants/CommonConstants';
