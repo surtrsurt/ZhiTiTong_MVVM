@@ -1,11 +1,22 @@
 /**
  * 登录/注册 ViewModel
- * 负责处理登录和注册的业务逻辑和状态管理
+ *
+ * 项目6 任务二改造：
+ *   - 删除 mockLoginCheck / mockRegisterCheck / delay 三个 mock 方法
+ *   - 引入 LoginService 调用 exam-java 后端真实接口
+ *   - 登录成功后通过 SessionManager 保存 Token + UserInfo 到 Preferences
+ *
+ * 业务流程：
+ *   登录： submit() → LoginService.login() → 检查 code===200 →
+ *          SessionManager.saveToken/saveUserInfo → 返回 Result
+ *   注册： submit() → LoginService.register() → 检查 code===201 → 自动 login（同上）
+ *          （后端 register 接口不返回 token,所以必须再调一次 login 才能拿到登录凭证）
  */
+
 import { BaseViewModel } from '@zhititong/common'
-import { Result } from '@zhititong/common'
-import { ValidationUtil } from '@zhititong/common'
+import { Result, ValidationUtil, SessionManager } from '@zhititong/common'
 import { LoginResponseModel, UserInfoModel } from '../model/LoginResponseModel'
+import { LoginService, LoginRequest, RegisterRequest } from '../service/LoginService'
 
 @ObservedV2
 export class LoginViewModel extends BaseViewModel {
@@ -19,12 +30,15 @@ export class LoginViewModel extends BaseViewModel {
   // 登录/注册切换状态
   @Trace isReg: boolean = false  // false=登录，true=注册
 
-  // 登录/注册成功后的用户信息
+  // 登录/注册成功后的用户信息（业务层模型，供 UI 显示）
   @Trace userInfo?: UserInfoModel
+
+  // 持有 Service 实例：发起真实 HTTP 请求
+  private loginService: LoginService = new LoginService()
 
   /**
    * 提交登录或注册操作
-   * 使用 Mock 数据进行验证
+   * 注册成功后会自动再调一次登录，确保拿到 Token 后再返回。
    */
   async submit(): Promise<Result<LoginResponseModel>> {
     // 1. 清除之前的错误信息
@@ -57,97 +71,67 @@ export class LoginViewModel extends BaseViewModel {
     this.setLoading(true)
 
     try {
-      // 6. 模拟网络请求延迟
-      await this.delay(1000)
-
-      let result: Result<LoginResponseModel>
-
+      // 6. 如果是注册流程：先调 register,成功后再走 login
       if (this.isReg) {
-        // 注册流程
-        result = await this.mockRegisterCheck()
-        if (result.ok) {
-          // 注册成功后自动登录
-          this.logger.info(`注册成功，自动登录：${this.userInfo?.username}`)
-          result = this.mockLoginCheck()
+        const registerReq: RegisterRequest = {
+          username: this.username,
+          password: this.password
         }
-      } else {
-        // 登录流程
-        result = this.mockLoginCheck()
+        const registerResp = await this.loginService.register(registerReq)
+        if (registerResp.code !== 201) {
+          this.setError(registerResp.message)
+          this.logger.error(`注册失败：${registerResp.message}`)
+          return Result.fail(registerResp.code, registerResp.message)
+        }
+        this.logger.info(`注册成功，开始自动登录：${this.username}`)
       }
 
-      if (result.ok) {
-        // 登录/注册成功，保存用户信息
-        this.userInfo = result.value?.userInfo
-        this.logger.info(`${this.isReg ? '注册并登录' : '登录'}成功：${this.userInfo?.username}`)
-      } else {
-        // 失败，显示错误信息
-        this.setError(result.errorMessage ?? '操作失败')
+      // 7. 登录流程（无论是单独登录还是注册后自动登录,这一段都要走）
+      const loginReq: LoginRequest = {
+        username: this.username,
+        password: this.password
+      }
+      const loginResp = await this.loginService.login(loginReq)
+
+      if (loginResp.code !== 200) {
+        this.setError(loginResp.message)
+        this.logger.error(`登录失败：${loginResp.message}`)
+        return Result.fail(loginResp.code, loginResp.message)
       }
 
-      return result
+      // 8. 登录成功：保存 Token + UserInfo 到 Preferences 实现持久化
+      if (loginResp.token !== undefined && loginResp.token !== '') {
+        await SessionManager.saveToken(loginResp.token)
+      }
+      if (loginResp.data !== undefined) {
+        await SessionManager.saveUserInfo(loginResp.data)
+      }
+
+      // 9. 构造业务层模型供 UI 显示
+      const userModel: UserInfoModel = new UserInfoModel()
+      userModel.id = loginResp.data?.id ?? 0
+      userModel.username = loginResp.data?.username ?? this.username
+      userModel.nickname = loginResp.data?.username ?? this.username
+      this.userInfo = userModel
+
+      this.logger.info(`${this.isReg ? '注册并登录' : '登录'}成功：${userModel.username}`)
+
+      // 10. 包装为 Result<LoginResponseModel> 返回给 View
+      const responseModel: LoginResponseModel = new LoginResponseModel()
+      responseModel.success = true
+      responseModel.message = loginResp.message
+      responseModel.userInfo = userModel
+
+      return Result.ok<LoginResponseModel>(responseModel)
     } catch (e) {
-      const errorMsg = '操作异常，请稍后重试'
+      // HTTP 层异常（网络错误 / JSON 解析失败 / HTTP 4xx/5xx）由 BaseService 统一抛 Error
+      const errorMsg: string = (e as Error).message !== '' ? (e as Error).message : '操作异常，请稍后重试'
       this.setError(errorMsg)
-      this.logger.error(errorMsg)
+      this.logger.error(`登录/注册异常：${errorMsg}`)
       return Result.fail(-1, errorMsg)
     } finally {
-      // 7. 隐藏加载状态
+      // 11. 隐藏加载状态
       this.setLoading(false)
     }
-  }
-
-  /**
-   * Mock 数据登录验证逻辑
-   * 固定账号：admin / 123456
-   */
-  private mockLoginCheck(): Result<LoginResponseModel> {
-    // Mock数据验证：只允许admin/123456登录
-    if (this.username === 'admin' && this.password === '123456') {
-      const userInfo = new UserInfoModel()
-      userInfo.id = 1
-      userInfo.username = 'admin'
-      userInfo.nickname = '管理员'
-
-      const response = new LoginResponseModel()
-      response.success = true
-      response.message = '登录成功'
-      response.userInfo = userInfo
-
-      return Result.ok<LoginResponseModel>(response)
-    }
-
-    // 账号或密码错误
-    return Result.fail(-1, '用户名或密码错误')
-  }
-
-  /**
-   * Mock 数据注册验证逻辑
-   * 模拟检查用户名是否已存在
-   */
-  private async mockRegisterCheck(): Promise<Result<LoginResponseModel>> {
-    // Mock数据验证：admin用户名已存在
-    if (this.username === 'admin') {
-      return Result.fail(-1, '用户名已存在')
-    }
-
-    // 注册成功，创建用户信息
-    const userInfo = new UserInfoModel()
-    userInfo.id = Date.now()  // 使用时间戳作为用户ID
-    userInfo.username = this.username
-    userInfo.nickname = this.username
-
-    const response = new LoginResponseModel()
-    response.success = true
-    response.message = '注册成功'
-    response.userInfo = userInfo
-
-    return Result.ok<LoginResponseModel>(response)
-  }
-
-  /**
-   * 延迟函数，用于模拟网络请求
-   */
-  private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms))
   }
 }

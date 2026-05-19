@@ -33,6 +33,10 @@ export { Logger } from './src/main/ets/log/Logger';
 // 工具
 export { showToast } from './src/main/ets/utils/Toast';
 export { ValidationResult, ValidationUtil } from './src/main/ets/utils/ValidationUtil';
+export { PreferencesUtil } from './src/main/ets/utils/PreferencesUtil';
+
+// 会话管理（项目6 任务二新增）
+export { SessionManager, UserInfo } from './src/main/ets/session/SessionManager';
 
 // Mock 数据
 export { mockStore } from './src/main/ets/mock/MockStore';

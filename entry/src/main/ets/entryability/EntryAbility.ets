@@ -2,6 +2,8 @@ import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.Ab
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { PersistenceV2, window } from '@kit.ArkUI';
 import { FontSetting, StateKeys } from '@zhititong/common';
+// 项目6 任务二新增：Preferences 工具类、登录态管理、HttpClient 的 Token 注入点
+import { PreferencesUtil, SessionManager, setTokenProvider } from '@zhititong/common';
 
 const DOMAIN = 0x0000;
 
@@ -13,6 +15,16 @@ export default class EntryAbility extends UIAbility {
       hilog.error(DOMAIN, 'testTag', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
     }
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+
+    // ========== 项目6 任务二：网络层 + 登录态初始化（顺序敏感） ==========
+    // ① 初始化 Preferences 工具类——必须最先，后续 SessionManager 依赖它读写磁盘
+    PreferencesUtil.init(this.context);
+    // ② 把磁盘上次保存的 Token + UserInfo 加载到 SessionManager 的内存缓存
+    //    冷启动后只要这一步执行了，Token 拦截器立刻就能拿到 Token 自动注入
+    SessionManager.loadFromDisk();
+    // ③ 激活任务一在 HttpClient 里埋的"TokenProvider 注入点"
+    //    传入一个箭头函数：每次拦截器调用时实时查询 SessionManager 拿最新 Token
+    setTokenProvider(() => SessionManager.getToken());
   }
 
   onDestroy(): void {

@@ -17,8 +17,10 @@ export class AppConfig {
    * 教学约定：智题通配套的 Java Spring Boot 后端默认监听本机 3000 端口。
    * 真机连接电脑时，把 'localhost' 改为电脑的内网 IP（如 '192.168.1.100'），
    * 否则真机访问不到电脑上的 localhost。
+   *
+   * 当前配置：开发者电脑内网 IP 192.168.111.14（真机调试用）
    */
-  static readonly BASE_URL: string = 'http://localhost:3000'
+  static readonly BASE_URL: string = 'http://192.168.111.14:3000'
 
   /** 连接超时（毫秒）：建立 TCP 连接的最大等待时间 */
   static readonly CONNECT_TIMEOUT: number = 10000
