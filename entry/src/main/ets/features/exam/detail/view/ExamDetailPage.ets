@@ -95,7 +95,7 @@ export struct ExamDetailPage {
               previewMode: this.previewMode,
               onSelectOption: (option: string) => {
                 const q = this.viewModel.questionList[this.currentIndex]
-                this.viewModel.answer(this.examId, q.id, option)
+                this.viewModel.answer(q.id, option)
               }
             })
           }
@@ -152,13 +152,14 @@ export struct ExamDetailPage {
 
   // ---- 私有方法 ----
 
-  // 交卷：先做完整性校验，再生成结果并跳转 V8
-  private handleSubmit(): void {
+  // 交卷:先做完整性校验,再调后端计算结果并跳转 V8
+  private async handleSubmit(): Promise<void> {
     if (!this.viewModel.isAllAnswered()) {
       showToast('还有题目未作答，不能交卷', this.getUIContext())
       return
     }
-    const result = this.viewModel.submit(this.examId)
+    // 项目6 扩展任务:submit 已改 async,后端综合所有答案计算分数
+    const result = await this.viewModel.submit(this.examId)
 
     this.pageStack.pushPath({
       name: RouteConstants.ANSWER_RESULT,
