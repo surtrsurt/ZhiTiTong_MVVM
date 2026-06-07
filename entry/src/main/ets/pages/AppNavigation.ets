@@ -7,7 +7,7 @@
 //   所以统一上提到根栈。MainPage 本身是根栈上的一个 NavDestination，
 //   push 详情页时会直接盖住 MainPage（含 Tabs），形成沉浸式体验。
 
-import { RouteConstants } from '@zhititong/common'
+import { RouteConstants, SessionManager } from '@zhititong/common'
 import { MainPage } from './MainPage'
 import { LoginPage } from '../features/login/view/LoginPage'
 import { ExamListPage } from '../features/exam/list/view/ExamListPage'
@@ -25,6 +25,16 @@ struct AppNavigation {
 
   // 任务二新增：检查并执行卡片传递的待处理路由
   aboutToAppear(): void {
+    // 如果栈为空，根据登录状态决定初始页面
+    // 不再无脑入栈 LoginPage——已登录时入栈 MainPage，避免返回时回到登录页
+    if (this.pageStack.size() === 0) {
+      if (SessionManager.isLoggedIn()) {
+        this.pageStack.pushPathByName(RouteConstants.MAIN, null);
+      } else {
+        this.pageStack.pushPathByName(RouteConstants.LOGIN, null);
+      }
+    }
+
     const pendingRoute = AppStorage.get<string>('pendingRoute');
     const pendingParam = AppStorage.get<string>('pendingRouteParam');
 
@@ -81,9 +91,10 @@ struct AppNavigation {
   }
 
   build() {
-    // 首屏分流：这里简化为直接进入主页面
+    // LoginPage 改为通过 pushPathByName 入栈（不再是背景初始内容），
+    // 这样它会成为导航栈上的一个 NavDestination，pop 时能正确返回到它
     Navigation(this.pageStack) {
-      LoginPage()
+      // 初始内容为空，LoginPage 在 aboutToAppear 中入栈
     }
     .mode(NavigationMode.Stack)
     .navDestination(this.RootRouter)

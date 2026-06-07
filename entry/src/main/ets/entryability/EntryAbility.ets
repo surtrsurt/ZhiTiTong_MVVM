@@ -8,6 +8,9 @@ import { PreferencesUtil, SessionManager, setTokenProvider } from '@zhititong/co
 const DOMAIN = 0x0000;
 
 export default class EntryAbility extends UIAbility {
+  // 保存 windowStage 引用，供 onNewWant 在热启动时重新加载页面
+  private windowStage: window.WindowStage | null = null;
+
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     try {
       this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
@@ -25,6 +28,25 @@ export default class EntryAbility extends UIAbility {
     // ③ 激活任务一在 HttpClient 里埋的"TokenProvider 注入点"
     //    传入一个箭头函数：每次拦截器调用时实时查询 SessionManager 拿最新 Token
     setTokenProvider(() => SessionManager.getToken());
+
+    // ========== 任务二：处理卡片 router 事件（冷启动时 onNewWant 不会触发）==========
+    // 从 want.parameters.params 中提取卡片传递的路由信息（postCardAction 的 params 被序列化为 JSON 字符串）
+    try {
+      const paramsStr = want.parameters?.['params'] as string | undefined;
+      if (paramsStr) {
+        const paramsObj = JSON.parse(paramsStr) as Record<string, Object>;
+        const targetPage = paramsObj['targetPage'] as string | undefined;
+        const examId = String(paramsObj['examId'] ?? '');
+        if (targetPage) {
+          hilog.info(DOMAIN, 'testTag', 'onCreate router event: targetPage=%{public}s, examId=%{public}s',
+            targetPage, examId);
+          AppStorage.setOrCreate('pendingRoute', targetPage);
+          AppStorage.setOrCreate('pendingRouteParam', examId);
+        }
+      }
+    } catch (e) {
+      hilog.error(DOMAIN, 'testTag', 'onCreate router event: parse params failed');
+    }
   }
 
   onDestroy(): void {
@@ -32,7 +54,8 @@ export default class EntryAbility extends UIAbility {
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
-    // Main window is created, set main page for this ability
+    // 保存 windowStage 引用，供热启动时重新加载页面
+    this.windowStage = windowStage;
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
 
     windowStage.loadContent('pages/AppNavigation', (err) => {
@@ -64,20 +87,37 @@ export default class EntryAbility extends UIAbility {
 
   // 任务二新增：接收卡片 router 事件
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    hilog.info(DOMAIN, 'testTag', 'onNewWant triggered, action: %{public}s', want.action ?? 'none');
+    hilog.info(DOMAIN, 'testTag', 'onNewWant triggered');
 
-    // 从 want.parameters 中提取卡片传递的路由信息
-    // postCardAction 的 params 直接放在 want.parameters 顶层
-    const targetPage = want.parameters?.['targetPage'] as string | undefined;
-    const examId = want.parameters?.['examId'] as string | undefined;
+    // 从 want.parameters.params 中提取卡片传递的路由信息（官方文档确认的格式）
+    // postCardAction 的 params 对象会被序列化为 JSON 字符串放在 want.parameters.params
+    try {
+      const paramsStr = want.parameters?.['params'] as string | undefined;
+      if (paramsStr) {
+        const paramsObj = JSON.parse(paramsStr) as Record<string, Object>;
+        const targetPage = paramsObj['targetPage'] as string | undefined;
+        const examId = String(paramsObj['examId'] ?? '');
+        if (targetPage) {
+          hilog.info(DOMAIN, 'testTag', 'router event: targetPage=%{public}s, examId=%{public}s',
+            targetPage, examId);
+          // 将路由信息写入 AppStorage，供 AppNavigation 的 aboutToAppear 读取并执行
+          AppStorage.setOrCreate('pendingRoute', targetPage);
+          AppStorage.setOrCreate('pendingRouteParam', examId);
 
-    if (targetPage) {
-      hilog.info(DOMAIN, 'testTag', 'router event: targetPage=%{public}s, examId=%{public}s',
-        targetPage, examId ?? '');
-
-      // 将路由信息写入 AppStorage，供 AppNavigation 在 build 时读取并执行
-      AppStorage.setOrCreate('pendingRoute', targetPage);
-      AppStorage.setOrCreate('pendingRouteParam', examId ?? '');
+          // 热启动时 windowStage 已存在，需要重新加载页面让 AppNavigation 重新触发 aboutToAppear
+          // 这与第一版的 dealCardParams 中 this.onWindowStageCreate(this.windowStage) 逻辑一致
+          if (this.windowStage !== null) {
+            hilog.info(DOMAIN, 'testTag', 'hot launch: reloading AppNavigation with pending route');
+            this.windowStage.loadContent('pages/AppNavigation', (err) => {
+              if (err.code) {
+                hilog.error(DOMAIN, 'testTag', 'Failed to reload content. Cause: %{public}s', JSON.stringify(err));
+              }
+            });
+          }
+        }
+      }
+    } catch (e) {
+      hilog.error(DOMAIN, 'testTag', 'router event: parse params failed');
     }
   }
 }
