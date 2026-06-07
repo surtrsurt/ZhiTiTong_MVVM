@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "C:\\Users\\Xyr18\\.ohos\\config\\default_ZhiTiTong_MVVM_LffSOcTSo-s1kjeal1smo4nbESfHqxdjaeyFJY1miiY=.cer",
+          "certpath": "C:\\Users\\林绮\\.ohos\\config\\default_ZhiTiTong_MVVM_WjjgB0sfuI528HL1_6XpZoGxogu1q4jI6wGZaSsimCI=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001B54BDD57074364C30F552B746907FD1E077FD9D97DE19B5548F253AC119E1DD20C7EB676EE34C69",
-          "profile": "C:\\Users\\Xyr18\\.ohos\\config\\default_ZhiTiTong_MVVM_LffSOcTSo-s1kjeal1smo4nbESfHqxdjaeyFJY1miiY=.p7b",
+          "keyPassword": "0000001B67109D5F823567B8CF97974E8D0BFED4FFD71B69516F709DEC71CEF6F529A45ACB84DA1B2809E0",
+          "profile": "C:\\Users\\林绮\\.ohos\\config\\default_ZhiTiTong_MVVM_WjjgB0sfuI528HL1_6XpZoGxogu1q4jI6wGZaSsimCI=.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\Xyr18\\.ohos\\config\\default_ZhiTiTong_MVVM_LffSOcTSo-s1kjeal1smo4nbESfHqxdjaeyFJY1miiY=.p12",
-          "storePassword": "0000001B9F37B5C576CCF58CB62AAE678CCBF53EB850152661D95FA46444DB90A77FB60328E93132E81EA4"
+          "storeFile": "C:\\Users\\林绮\\.ohos\\config\\default_ZhiTiTong_MVVM_WjjgB0sfuI528HL1_6XpZoGxogu1q4jI6wGZaSsimCI=.p12",
+          "storePassword": "0000001B2957B5399C6A71E4282AA14632FE31AD49EC555FF116647802E98C230F0BD78864682880E17E68"
         }
       }
     ],

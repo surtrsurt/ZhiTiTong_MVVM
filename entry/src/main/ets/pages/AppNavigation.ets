@@ -13,12 +13,39 @@ import { LoginPage } from '../features/login/view/LoginPage'
 import { ExamListPage } from '../features/exam/list/view/ExamListPage'
 import { ExamDetailPage } from '../features/exam/detail/view/ExamDetailPage'
 import { AnswerResultPage } from '../features/exam/result/view/AnswerResultPage'
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const TAG = 'AppNavigation';
 
 @Entry
 @ComponentV2
 struct AppNavigation {
   // 根栈（RootDomain）。全局级导航统一操作这一个栈
   @Provider('pageStack') pageStack: NavPathStack = new NavPathStack()
+
+  // 任务二新增：检查并执行卡片传递的待处理路由
+  aboutToAppear(): void {
+    const pendingRoute = AppStorage.get<string>('pendingRoute');
+    const pendingParam = AppStorage.get<string>('pendingRouteParam');
+
+    if (pendingRoute) {
+      hilog.info(0xFF00, TAG, 'Processing pending route: %{public}s, param: %{public}s',
+        pendingRoute, pendingParam ?? 'none');
+
+      // 清除待处理路由（只执行一次）
+      AppStorage.set('pendingRoute', '');
+      AppStorage.set('pendingRouteParam', '');
+
+      // 根据路由名称执行对应的导航
+      if (pendingRoute === 'ExamDetail' && pendingParam) {
+        this.pageStack.pushPathByName(RouteConstants.EXAM_DETAIL, Number(pendingParam));
+      } else if (pendingRoute === 'ExamList') {
+        this.pageStack.pushPathByName(RouteConstants.EXAM_LIST, Number(pendingParam ?? '0'));
+      } else if (pendingRoute === 'Main') {
+        this.pageStack.pushPathByName(RouteConstants.MAIN, null);
+      }
+    }
+  }
 
   // 根路由注册
   // 注意：页面组件只能在 @Builder 的 UI 上下文创建

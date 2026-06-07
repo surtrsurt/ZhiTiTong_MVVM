@@ -61,4 +61,23 @@ export default class EntryAbility extends UIAbility {
     // Ability has back to background
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
   }
+
+  // 任务二新增：接收卡片 router 事件
+  onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    hilog.info(DOMAIN, 'testTag', 'onNewWant triggered, action: %{public}s', want.action ?? 'none');
+
+    // 从 want.parameters 中提取卡片传递的路由信息
+    // postCardAction 的 params 直接放在 want.parameters 顶层
+    const targetPage = want.parameters?.['targetPage'] as string | undefined;
+    const examId = want.parameters?.['examId'] as string | undefined;
+
+    if (targetPage) {
+      hilog.info(DOMAIN, 'testTag', 'router event: targetPage=%{public}s, examId=%{public}s',
+        targetPage, examId ?? '');
+
+      // 将路由信息写入 AppStorage，供 AppNavigation 在 build 时读取并执行
+      AppStorage.setOrCreate('pendingRoute', targetPage);
+      AppStorage.setOrCreate('pendingRouteParam', examId ?? '');
+    }
+  }
 }
