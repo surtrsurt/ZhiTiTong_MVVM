@@ -10,7 +10,7 @@
 import { CommonConstants } from '@zhititong/common'
 import { ExamItem } from '@zhititong/common'
 import { RouteConstants } from '@zhititong/common'
-import { FontSetting, StateKeys, NavigationEvents } from '@zhititong/common'
+import { FontSetting, StateKeys, NavigationEvents, BreakpointSystem, BreakpointType } from '@zhititong/common'
 import { PersistenceV2 } from '@kit.ArkUI'
 
 @ComponentV2
@@ -72,12 +72,17 @@ export struct ExamListItemComp {
         .fontSize(CommonConstants.EXAM_ITEM_BUTTON_FONT_SIZE)
         .backgroundColor($r('app.color.exam_button_bgc'))
         .onClick(() => {
-          // 跨 Tab 跳转：写 AppStorage + emit 切 Tab 事件
-          // MainPage 切到刷题 Tab，ExamSubjectPage 读 pendingSubjectId 选中对应科目 + 展示列表
-          // 平板 triple 模式下 detailStack 直接打开右列答题（由 ExamSubjectPage 读 pendingExamId 处理）
-          NavigationEvents.setPendingSubjectId(this.exam.subjectId)
-          NavigationEvents.setPendingExamId(this.exam.id)
-          NavigationEvents.emitSwitchToTab(1)
+          // 按设备分流：
+          //   sm 档手机：直接 push 根栈进答题页，保持"首页 → 答题"单页栈体验
+          //   md/lg/xl 档：跨 Tab 切到刷题 Tab（平板 triple 模式右列直接打开答题）
+          const bp = BreakpointSystem.getInstance().getCurrentBreakpoint()
+          if (bp === BreakpointType.SM || bp === BreakpointType.XS) {
+            this.pageStack.pushPathByName(RouteConstants.EXAM_DETAIL, this.exam.id)
+          } else {
+            NavigationEvents.setPendingSubjectId(this.exam.subjectId)
+            NavigationEvents.setPendingExamId(this.exam.id)
+            NavigationEvents.emitSwitchToTab(1)
+          }
         })
     }
     .width(CommonConstants.FULL_PARENT)
