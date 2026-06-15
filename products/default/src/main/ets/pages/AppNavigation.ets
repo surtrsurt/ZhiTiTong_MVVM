@@ -29,6 +29,10 @@ struct AppNavigation {
   // 刷题域栈（SubjectDomain）。由 ExamSubjectPage 持有，sm 档单列、md/lg/xl 档双列
   @Provider('subjectStack') subjectStack: NavPathStack = new NavPathStack()
 
+  // 刷题详情栈（DetailDomain）。由 ExamSubjectPage 在 lg/xl 三列模式下右列持有，
+  // 承载 ExamDetail。上提到根组件@Provider——保证 Tab 切换/组件重建时栈实例不丢
+  @Provider('detailStack') detailStack: NavPathStack = new NavPathStack()
+
   // 任务二新增：检查并执行卡片传递的待处理路由
   aboutToAppear(): void {
     // 启动断点监听——attach 内部用的是 currentBreakpoint，

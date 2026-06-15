@@ -27,8 +27,9 @@ import { AnswerResultPage } from '../../result/view/AnswerResultPage'
 export struct ExamSubjectPage {
   // 消费根栈外的"刷题域栈"（AppNavigation 注入）——承载 ExamList / AnswerResult
   @Consumer('subjectStack') subjectStack: NavPathStack = new NavPathStack()
-  // Provider"详情栈"——承载 ExamDetail，供子组件 @Consumer 使用
-  @Provider('detailStack') detailStack: NavPathStack = new NavPathStack()
+  // 消费 AppNavigation 注入的"详情栈"——承载 ExamDetail
+  // 上提到 AppNavigation 与 subjectStack 同层@Provider——避免 ExamSubjectPage 重建时栈实例被替换导致内容丢失
+  @Consumer('detailStack') detailStack: NavPathStack = new NavPathStack()
 
   // 持有 ViewModel
   @Local viewModel: SubjectListViewModel = new SubjectListViewModel()
