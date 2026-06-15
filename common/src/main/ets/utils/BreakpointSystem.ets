@@ -134,12 +134,15 @@ export class BreakpointSystem {
       return;
     }
     // 5 档断点的查询条件
+    // lg/xl 边界用 1500vp 而非标准的 1440vp——2K 平板（DPR=2, 2880px）= 1440vp，
+    // 正好踩在标准边界上被划到 xl，导致 lg 那一档的 3 列 / triple / split 永远到不了 2K 平板
+    // 抬到 1500vp 后：2K 平板（1440vp）归 lg、2K+ 2in1（1560vp 起）归 xl
     const queries: string[] = [
       '(0vp<=width<320vp)',         // xs
       '(320vp<=width<600vp)',       // sm（手机）
       '(600vp<=width<840vp)',       // md（折叠屏）
-      '(840vp<=width<1440vp)',      // lg（平板）
-      '(1440vp<=width)'             // xl
+      '(840vp<=width<1500vp)',      // lg（平板）
+      '(1500vp<=width)'             // xl（2in1）
     ];
     const breakpoints: BreakpointType[] = [
       BreakpointType.XS, BreakpointType.SM, BreakpointType.MD,

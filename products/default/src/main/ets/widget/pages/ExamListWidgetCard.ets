@@ -44,8 +44,8 @@ struct ExamListWidgetCard {
   aboutToAppear(): void {
     // 8.3.6 改造：V1 订阅断点（与 HAP 页面走 BreakpointState 不同，本卡片直接用 mediaquery）
     this.smListener = mediaquery.matchMediaSync('(320vp<=width<600vp)');
-    this.lgListener = mediaquery.matchMediaSync('(840vp<=width<1440vp)');
-    this.xlListener = mediaquery.matchMediaSync('(1440vp<=width)');
+    this.lgListener = mediaquery.matchMediaSync('(840vp<=width<1500vp)');
+    this.xlListener = mediaquery.matchMediaSync('(1500vp<=width)');
 
     this.smListener.on('change', (result: mediaquery.MediaQueryResult) => {
       if (result.matches) {
