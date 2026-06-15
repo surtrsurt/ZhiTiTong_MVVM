@@ -41,8 +41,8 @@
   },
   "modules": [
     {
-      "name": "entry",
-      "srcPath": "./entry",
+      "name": "default",
+      "srcPath": "./products/default",
       "targets": [
         {
           "name": "default",
@@ -55,6 +55,10 @@
     {
       "name": "common",
       "srcPath": "./common",
+    },
+    {
+      "name": "features",
+      "srcPath": "./features",
     }
   ]
 }

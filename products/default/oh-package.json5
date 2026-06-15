@@ -1,0 +1,12 @@
+{
+  "name": "default",
+  "version": "1.0.0",
+  "description": "智题通产品入口 HAP：登录/首页/答题/个人中心 4 个业务入口",
+  "main": "",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@zhititong/common": "file:../../common",
+    "@zhititong/features": "file:../../features"
+  }
+}

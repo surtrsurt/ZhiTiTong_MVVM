@@ -34,6 +34,11 @@ export { Logger } from './src/main/ets/log/Logger';
 export { showToast } from './src/main/ets/utils/Toast';
 export { ValidationResult, ValidationUtil } from './src/main/ets/utils/ValidationUtil';
 export { PreferencesUtil } from './src/main/ets/utils/PreferencesUtil';
+export { NavigationEvents } from './src/main/ets/utils/NavigationEvents';
+
+// 一多基础设施（项目 8.3.1 任务新增：断点系统 + 窗口工具类）
+export { BreakpointType, BreakpointConfig, BreakpointState, BreakpointSystem } from './src/main/ets/utils/BreakpointSystem';
+export { WindowSize, WindowUtil } from './src/main/ets/utils/WindowUtil';
 
 // 会话管理（项目6 任务二新增）
 export { SessionManager, UserInfo } from './src/main/ets/session/SessionManager';

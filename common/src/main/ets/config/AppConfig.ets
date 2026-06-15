@@ -18,9 +18,10 @@ export class AppConfig {
    * 真机连接电脑时，把 'localhost' 改为电脑的内网 IP（如 '192.168.1.100'），
    * 否则真机访问不到电脑上的 localhost。
    *
-   * 当前配置：YOUR_IP（模拟器调试用）
+   * 当前配置：开发机内网 IP（WLAN）—— 2026-06-15 更新为 10.231.65.165
+   * （DHCP 重新分配后需手动同步；建议后续接入 mDNS 自动发现避免硬编码）
    */
-  static readonly BASE_URL: string = 'http://YOUR_IP:3000'
+  static readonly BASE_URL: string = 'http://10.231.65.165:3000'
 
   /** 连接超时（毫秒）：建立 TCP 连接的最大等待时间 */
   static readonly CONNECT_TIMEOUT: number = 10000

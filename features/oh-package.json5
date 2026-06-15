@@ -1,0 +1,11 @@
+{
+  "name": "@zhititong/features",
+  "version": "1.0.0",
+  "description": "智题通业务功能合集：登录 + 首页 + 答题 + 个人中心",
+  "main": "Index.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@zhititong/common": "file:../common"
+  }
+}
