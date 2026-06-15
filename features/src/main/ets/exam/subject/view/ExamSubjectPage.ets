@@ -59,7 +59,7 @@ export struct ExamSubjectPage {
     this.viewModel.loadSubjects()
     BreakpointSystem.getInstance().attach(this.layoutMode)
 
-    // 向 MainPage 注册激活回调（MainPage 在 emit 收到 + Tabs.onChange 触发时调它）
+    // 向 MainPage 注册激活回调
     this.registerActivateHandler(this.handleSwitchToTab)
   }
 
@@ -70,8 +70,9 @@ export struct ExamSubjectPage {
   /**
    * 跨 Tab 跳转处理：被 MainPage 在切到本 Tab 时调用
    *   - 消费 AppStorage 的 pendingSubjectId / pendingExamId
-   *   - subjectStack push ExamList（选中科目 + 中列显示列表）
+   *   - subjectStack push ExamList（dual/triple 模式生效）
    *   - triple 模式：detailStack 再 push ExamDetail（右列直接打开答题）
+   *   - single 模式不推 ExamList：避免整屏盖住科目网格导致用户无法切其他科目
    */
   private handleSwitchToTab = (tabIndex: number): void => {
     if (tabIndex !== 1) {
@@ -81,10 +82,16 @@ export struct ExamSubjectPage {
     const pendingExamId = NavigationEvents.consumePendingExamId()
     if (pendingSubjectId > 0) {
       this.selectedSubjectId = pendingSubjectId
-      this.subjectStack.pushPathByName(RouteConstants.EXAM_LIST, pendingSubjectId)
-      if (this.layoutMode.value === 'triple' && pendingExamId > 0) {
-        this.detailStack.pushPathByName(RouteConstants.EXAM_DETAIL, pendingExamId)
+      if (this.layoutMode.value === 'triple') {
+        this.subjectStack.pushPathByName(RouteConstants.EXAM_LIST, pendingSubjectId)
+        if (pendingExamId > 0) {
+          this.detailStack.pushPathByName(RouteConstants.EXAM_DETAIL, pendingExamId)
+        }
+      } else if (this.layoutMode.value === 'dual') {
+        this.subjectStack.pushPathByName(RouteConstants.EXAM_LIST, pendingSubjectId)
       }
+      // single 模式不推 ExamList——subject 网格保留在最上层（整屏），
+      // 用户可直接点选其他科目（点中目标科目再进 ExamList）
     }
   }
 
@@ -160,6 +167,8 @@ export struct ExamSubjectPage {
         Navigation(this.subjectStack) {
           this.emptyHint()
         }
+        .width(CommonConstants.FULL_PARENT)
+        .height(CommonConstants.FULL_PARENT)
         .mode(NavigationMode.Stack)
         .navDestination(this.SubjectRouter)
         .hideTitleBar(true)
@@ -171,6 +180,8 @@ export struct ExamSubjectPage {
         Navigation(this.detailStack) {
           this.emptyHint()
         }
+        .width(CommonConstants.FULL_PARENT)
+        .height(CommonConstants.FULL_PARENT)
         .mode(NavigationMode.Stack)
         .navDestination(this.DetailRouter)
         .hideTitleBar(true)

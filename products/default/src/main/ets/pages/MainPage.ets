@@ -20,12 +20,31 @@ export struct MainPage {
   // Tab 选中下标
   @Local currentIndex: number = 0
 
+  // Tabs 控制器：服务卡片跳转场景下用它延迟切 Tab
+  // 不能在 aboutToAppear 直接改 currentIndex = 1——
+  // 那会让 Tabs 在初始化帧就 layout 三列 + 推 NavDestination，
+  // GridCol 还没 measure 完，NavDestination 拿不到正确宽度就会"全屏化"挡住点击
+  // 用 TabsController.changeIndex 走"先稳定再切换"路径，和推荐页跳转的时序一致
+  private tabsController: TabsController = new TabsController()
+
   // 刷题 Tab 激活回调：ExamSubjectPage 在 aboutToAppear 里注册，
   // 当用户切到刷题 Tab 时（无论 emit 触发还是手动点击 TabBar）都调它，
   // 让 ExamSubjectPage 消费 AppStorage 的 pendingSubjectId / pendingExamId
   private activateHandler: ((tabIndex: number) => void) | null = null
 
   aboutToAppear(): void {
+    // 8.3.6：服务卡片跳转场景——如果 AppStorage 有 pendingSubjectId，
+    // 说明是从服务卡片点试卷跳过来的。
+    // 用 TabsController + setTimeout(0) 延迟一帧切到刷题 Tab：
+    //   - 让 Tabs 先以 index=0 稳定完成第一帧布局（三列 GridCol measure 完毕）
+    //   - 再走正常的"切换"流程 → Tabs.onChange → ExamSubjectPage 首次可见 → 推栈
+    //   - 此时 NavDestination 能拿到正确的 40% 宽度，不会溢出
+    if ((AppStorage.get<number>('pendingSubjectId') ?? 0) > 0) {
+      setTimeout(() => {
+        this.tabsController.changeIndex(1)
+      }, 0)
+    }
+
     // 监听跨 Tab 跳转事件（如首页"开始做题" → 切到刷题 Tab）
     NavigationEvents.onSwitchToTab((tabIndex: number) => {
       this.currentIndex = tabIndex
@@ -35,6 +54,13 @@ export struct MainPage {
         this.activateHandler(tabIndex)
       }
     })
+
+    // 8.3.6：主动检查 AppStorage 里的 pending 数据
+    // 处理冷启动场景——EntryAbility 在 onCreate 里 emit 事件时，MainPage 还没注册监听，
+    // 事件会丢；现在改用 AppStorage 持久化 + 启动时主动消费，能稳定工作
+    if (this.activateHandler) {
+      this.activateHandler(1)
+    }
   }
 
   aboutToDisappear(): void {
@@ -45,6 +71,7 @@ export struct MainPage {
   build() {
     NavDestination() {
       Tabs({
+        controller: this.tabsController,
         barPosition: BarPosition.End,
         index: this.currentIndex!!
       }) {
@@ -77,8 +104,15 @@ export struct MainPage {
       .onChange((index: number) => {
         this.currentIndex = index
         // Tabs.onChange 路径：用户手动切到刷题 Tab 也调回调（不只是 emit 触发的情况）
-        if (index === 1 && this.activateHandler) {
-          this.activateHandler(index)
+        // 服务卡片冷启动用 setTimeout(0) 延一拍——程序化 changeIndex 触发 onChange 时，
+        // TabContent(1) 的 aboutToAppear 还没跑完，handler 还是 null
+        // 延到下一帧，aboutToAppear 注册完 handler 再调，push 才生效
+        if (index === 1) {
+          setTimeout(() => {
+            if (this.activateHandler) {
+              this.activateHandler(index)
+            }
+          }, 0)
         }
       })
     }

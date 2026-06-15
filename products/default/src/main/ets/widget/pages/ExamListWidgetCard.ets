@@ -142,7 +142,7 @@ struct ExamListWidgetCard {
       List() {
         ForEach(this.examList, (exam: ExamItem) => {
           ListItem() {
-            this.ExamItemRow(exam, 32, 56, 14)
+            this.ExamItemRow(exam, 32, 56, this.titleFontSize())
           }
         });
       }
@@ -177,7 +177,7 @@ struct ExamListWidgetCard {
       List() {
         ForEach(this.examList, (exam: ExamItem) => {
           ListItem() {
-            this.ExamItemRow(exam, 48, 84, 22)
+            this.ExamItemRow(exam, 48, 84, this.titleFontSize())
           }
         });
       }
@@ -212,7 +212,7 @@ struct ExamListWidgetCard {
       List() {
         ForEach(this.examList, (exam: ExamItem) => {
           ListItem() {
-            this.ExamItemRow(exam, 60, 104, 28)
+            this.ExamItemRow(exam, 60, 104, this.titleFontSize())
           }
         });
       }
@@ -259,21 +259,23 @@ struct ExamListWidgetCard {
 
       // 右侧状态图标
       Image(exam.answeredQuestions > 0 ? $r('app.media.havaStudy') : $r('app.media.unStudy'))
-        .width(iconSize - 4)
-        .height(iconSize - 4)
+        .width(iconSize)
+        .height(iconSize)
         .objectFit(ImageFit.Contain);
     }
     .width('100%')
     .height(rowHeight)
     .padding({ left: 16, right: 16 })
     .onClick(() => {
-      // 点击具体试卷，跳转到答题详情页
+      // 8.3.6：点击具体试卷，跳转到刷题 Tab 并自动选中对应 subject
+      // 与首页 V4 ExamListItemComp "开始做题" 走同一条 NavigationEvents 链路
       postCardAction(this, {
         action: 'router',
         abilityName: 'EntryAbility',
         params: {
-          targetPage: 'ExamDetail',
-          examId: exam.id
+          targetPage: 'Main',
+          examId: exam.id,
+          subjectId: exam.subjectId
         }
       });
     });
