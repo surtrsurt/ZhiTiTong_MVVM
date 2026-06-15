@@ -47,6 +47,8 @@ export struct ExamListItemComp {
           )
             .fontColor($r('app.color.progress_text_color'))
             .fontSize(CommonConstants.EXAM_ITEM_PROGRESS_FONT_SIZE)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
             .width(CommonConstants.FULL_PARENT)
 
           Progress({

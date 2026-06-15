@@ -29,6 +29,8 @@ export class CommonConstants {
 
   // ============ 首页（V4）相关常量 ============
   // 首页 Swiper 轮播图高度
+  // 20260614 存档项目值 330，手机端 List 模式沿用（List 自动滚动，330 + 5 条 100vp 项
+  // 溢出部分滚动显示，不存在"挤扁"问题）；平板/2in1 Grid 模式由 HomeTabContent 自适配
   static readonly SWIPER_IMAGE_HEIGHT = 330;
   // 首页"随机试卷"大标题字号
   static readonly HOME_EXAM_TITLE_SIZE = 20;
@@ -49,6 +51,8 @@ export class CommonConstants {
   // 试卷标题字号
   static readonly EXAM_ITEM_TITLE_FONT_SIZE = 18;
   // 试卷进度文字字号
+  // 20260614 存档项目值 12，手机端 List 模式沿用（List 自适应滚动不受字号影响）；
+  // 平板/2in1 Grid 模式中间列宽 ~200vp+，12vp 字号不换行
   static readonly EXAM_ITEM_PROGRESS_FONT_SIZE = 12;
   // 试卷卡片"开始做题"按钮宽度
   static readonly EXAM_ITEM_BUTTON_WIDTH = 90;
