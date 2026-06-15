@@ -267,8 +267,10 @@ struct ExamListWidgetCard {
     .height(rowHeight)
     .padding({ left: 16, right: 16 })
     .onClick(() => {
-      // 8.3.6：点击具体试卷，跳转到刷题 Tab 并自动选中对应 subject
-      // 与首页 V4 ExamListItemComp "开始做题" 走同一条 NavigationEvents 链路
+      // 卡片内 mediaquery 测的是 widget 自己的渲染尺寸（4×4 固定 ≈250~400dp），
+      // 在 2in1 大屏桌面会落在 sm 区间、用它反推"是否手机"会误判——所以不在卡片内分流，
+      // 一律发 targetPage='Main' + examId + subjectId，由 EntryAbility + BreakpointSystem
+      // 在真实窗口上判定后再走小屏 EXAM_DETAIL 或大屏刷题 Tab
       postCardAction(this, {
         action: 'router',
         abilityName: 'EntryAbility',

@@ -12,8 +12,8 @@
 //   subjectStack— 刷题域栈，由 ExamSubjectPage 持有并用 NavigationMode.Auto 包裹，
 //                 在 sm 档单列、md/lg/xl 档自动转双列（左侧科目列表、右侧习题列表/答题详情）
 
-import { RouteConstants, SessionManager } from '@zhititong/common'
-import { BreakpointSystem } from '@zhititong/common'
+import { RouteConstants, SessionManager, NavigationEvents } from '@zhititong/common'
+import { BreakpointSystem, BreakpointType } from '@zhititong/common'
 import { MainPage } from './MainPage'
 import { LoginPage, ExamListPage, ExamDetailPage, AnswerResultPage } from '@zhititong/features'
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -39,6 +39,32 @@ struct AppNavigation {
     // 不调 start() 它永远是默认值 SM（手机档），所有 BreakpointState.value 都被错填成 sm 档值
     // 调一次 start() 让它订阅 mediaquery、把 currentBreakpoint 修正为真实窗口宽度对应的档
     BreakpointSystem.getInstance().start()
+
+    // 卡片点试卷跳转——EntryAbility.onCreate / onNewWant 已把 examId / subjectId 暂存到 AppStorage，
+    // 在这里按真实窗口档位分流（卡片内 mediaquery 测的是 widget 自己的渲染尺寸，
+    // 不能信——所以分流下移到 AppNavigation）：
+    //   sm/xs（手机）：写 pendingRoute='ExamDetail'，下方 pendingRoute 处理会推到 MAIN 之上整屏
+    //   md/lg/xl（折叠屏/平板/2in1）：写 NavigationEvents，MainPage.aboutToAppear 检测 pendingSubjectId
+    //     后切到刷题 Tab，Tabs.onChange 触发 ExamSubjectPage 推 EXAM_LIST + EXAM_DETAIL，
+    //     layoutMode 决定列数（md=dual / lg=triple / xl=dual）
+    const cardClickExamId = AppStorage.get<number>('cardClickExamId') ?? 0;
+    const cardClickSubjectId = AppStorage.get<number>('cardClickSubjectId') ?? 0;
+    if (cardClickExamId > 0) {
+      hilog.info(0xFF00, TAG, 'Card click detected: examId=%{public}s, subjectId=%{public}s',
+        cardClickExamId, cardClickSubjectId);
+      const bp = BreakpointSystem.getInstance().getCurrentBreakpoint();
+      // 立即清掉，避免下次进入 AppNavigation 误消费
+      AppStorage.set<number>('cardClickExamId', 0);
+      AppStorage.set<number>('cardClickSubjectId', 0);
+
+      if (bp === BreakpointType.SM || bp === BreakpointType.XS) {
+        AppStorage.setOrCreate('pendingRoute', 'ExamDetail');
+        AppStorage.setOrCreate('pendingRouteParam', String(cardClickExamId));
+      } else {
+        NavigationEvents.setPendingSubjectId(cardClickSubjectId);
+        NavigationEvents.setPendingExamId(cardClickExamId);
+      }
+    }
 
     // 如果栈为空，根据登录状态决定初始页面
     // 不再无脑入栈 LoginPage——已登录时入栈 MainPage，避免返回时回到登录页

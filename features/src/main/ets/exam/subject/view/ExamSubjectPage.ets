@@ -40,15 +40,14 @@ export struct ExamSubjectPage {
 
   // 一多形态业务值
   //   'single' = sm 档单列（手机）
-  //   'dual'   = md 档双列 50/50（折叠屏）
-  //   'triple' = lg/xl 档三列 20/40/40（平板 / 2in1）
-  // 8.3.x 调整：xl 也走 triple——首页 Grid 在 xl 上能横排 3 张，
-  // 同一台设备上刷题页不应该被卡在 dual 2 列，按窗口宽度统一处理即可
+  //   'dual'   = md/xl 档双列 50/50（折叠屏 / 2in1）
+  //   'triple' = lg 档三列 20/40/40（平板）
+  // 2in1 设备走 dual 而不是 triple——与推荐页 2 列横排保持一致
   @Local layoutMode: BreakpointState<string> = BreakpointState.of({
     sm: 'single',
     md: 'dual',
     lg: 'triple',
-    xl: 'triple'
+    xl: 'dual'
   })
 
   // 8.3.x 跨 Tab 跳转注册：把"切到本 Tab 时要做什么"的回调暴露给 MainPage
@@ -73,6 +72,7 @@ export struct ExamSubjectPage {
    *   - 消费 AppStorage 的 pendingSubjectId / pendingExamId
    *   - subjectStack push ExamList（dual/triple 模式生效）
    *   - triple 模式：detailStack 再 push ExamDetail（右列直接打开答题）
+   *   - dual 模式：subjectStack 再 push ExamDetail（覆盖 ExamList 在右列展示答题）
    *   - single 模式不推 ExamList：避免整屏盖住科目网格导致用户无法切其他科目
    */
   private handleSwitchToTab = (tabIndex: number): void => {
@@ -90,6 +90,9 @@ export struct ExamSubjectPage {
         }
       } else if (this.layoutMode.value === 'dual') {
         this.subjectStack.pushPathByName(RouteConstants.EXAM_LIST, pendingSubjectId)
+        if (pendingExamId > 0) {
+          this.subjectStack.pushPathByName(RouteConstants.EXAM_DETAIL, pendingExamId)
+        }
       }
       // single 模式不推 ExamList——subject 网格保留在最上层（整屏），
       // 用户可直接点选其他科目（点中目标科目再进 ExamList）

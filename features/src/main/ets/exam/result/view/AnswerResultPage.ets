@@ -43,13 +43,15 @@ export struct AnswerResultPage {
   // 持有 ViewModel
   @Local viewModel: AnswerResultViewModel = new AnswerResultViewModel()
 
-  // 8.3.4 一多适配：形态业务值——'stack' = 上下堆叠，'split' = 左右分栏
-  // sm/md 走 stack（手机/折叠屏），lg/xl 走 split（平板/2in1）
+  // 一多适配：形态业务值——'stack' = 上下堆叠，'split' = 左右分栏
+  // sm/md/xl 走 stack（手机/折叠屏/2in1），lg 走 split（平板）
+  // 2in1（xl）走 stack 而不是 split——避免 splitLayout 的 5/7 二次切分
+  // 在 dual 模式 50% 右列宽度里把得分面板挤成竖条
   @Local layoutMode: BreakpointState<string> = BreakpointState.of({
     sm: 'stack',
     md: 'stack',
     lg: 'split',
-    xl: 'split'
+    xl: 'stack'
   })
 
   // 8.3.4 一多改造：答题卡列数业务值——'4col' / '5col' / '8col'

@@ -4,8 +4,6 @@ import { PersistenceV2, window } from '@kit.ArkUI';
 import { FontSetting, StateKeys } from '@zhititong/common';
 // 项目6 任务二新增：Preferences 工具类、登录态管理、HttpClient 的 Token 注入点
 import { PreferencesUtil, SessionManager, setTokenProvider } from '@zhititong/common';
-// 8.3.6：卡片点试卷后需要把 subjectId/examId 通过 NavigationEvents 传给刷题 Tab
-import { NavigationEvents } from '@zhititong/common';
 
 const DOMAIN = 0x0000;
 
@@ -33,31 +31,22 @@ export default class EntryAbility extends UIAbility {
 
     // ========== 任务二：处理卡片 router 事件（冷启动时 onNewWant 不会触发）==========
     // 从 want.parameters.params 中提取卡片传递的路由信息（postCardAction 的 params 被序列化为 JSON 字符串）
+    // 不在这里判档位——卡片内 mediaquery 测的是 widget 自己的渲染尺寸（4×4 固定 ≈250~400dp），
+    // 在 2in1 大屏桌面会落在 sm 区间误判；改由 AppNavigation.aboutToAppear 在真实窗口上用
+    // BreakpointSystem.getCurrentBreakpoint() 分流（手机走 pendingRoute=ExamDetail 整屏、
+    // 折叠屏/平板/2in1 走 NavigationEvents 切到刷题 Tab）
     try {
       const paramsStr = want.parameters?.['params'] as string | undefined;
       if (paramsStr) {
         const paramsObj = JSON.parse(paramsStr) as Record<string, Object>;
-        const targetPage = paramsObj['targetPage'] as string | undefined;
         const examId = Number(paramsObj['examId'] ?? 0);
         const subjectId = Number(paramsObj['subjectId'] ?? 0);
-        if (targetPage) {
-          hilog.info(DOMAIN, 'testTag', 'onCreate router event: targetPage=%{public}s, examId=%{public}s, subjectId=%{public}s',
-            targetPage, examId, subjectId);
-
-          // 8.3.6：卡片点试卷来（targetPage='Main' 且 subjectId>0）—— 通过 NavigationEvents
-          // 把"切到刷题 Tab + 显示对应 subject"的指令传给主进程的 MainPage
-          // 注意：这里 emit 时 MainPage 还没 aboutToAppear，所以事件会丢，
-          // 但 AppStorage 里的 pendingSubjectId/ExamId 会被 MainPage.aboutToAppear 主动消费
-          if (targetPage === 'Main' && subjectId > 0) {
-            NavigationEvents.setPendingSubjectId(subjectId);
-            if (examId > 0) {
-              NavigationEvents.setPendingExamId(examId);
-            }
-            NavigationEvents.emitSwitchToTab(1);
-          }
-
-          AppStorage.setOrCreate('pendingRoute', targetPage);
-          AppStorage.setOrCreate('pendingRouteParam', String(examId));
+        if (examId > 0) {
+          hilog.info(DOMAIN, 'testTag', 'onCreate card click: examId=%{public}s, subjectId=%{public}s',
+            examId, subjectId);
+          // 暂存到 AppStorage，由 AppNavigation.aboutToAppear 读取并按真实窗口档位路由
+          AppStorage.setOrCreate('cardClickExamId', examId);
+          AppStorage.setOrCreate('cardClickSubjectId', subjectId);
         }
       }
     } catch (e) {
@@ -111,25 +100,14 @@ export default class EntryAbility extends UIAbility {
       const paramsStr = want.parameters?.['params'] as string | undefined;
       if (paramsStr) {
         const paramsObj = JSON.parse(paramsStr) as Record<string, Object>;
-        const targetPage = paramsObj['targetPage'] as string | undefined;
         const examId = Number(paramsObj['examId'] ?? 0);
         const subjectId = Number(paramsObj['subjectId'] ?? 0);
-        if (targetPage) {
-          hilog.info(DOMAIN, 'testTag', 'router event: targetPage=%{public}s, examId=%{public}s, subjectId=%{public}s',
-            targetPage, examId, subjectId);
-
-          // 8.3.6：卡片点试卷来——同 onCreate 逻辑，把 pending 写入 NavigationEvents
-          if (targetPage === 'Main' && subjectId > 0) {
-            NavigationEvents.setPendingSubjectId(subjectId);
-            if (examId > 0) {
-              NavigationEvents.setPendingExamId(examId);
-            }
-            NavigationEvents.emitSwitchToTab(1);
-          }
-
-          // 将路由信息写入 AppStorage，供 AppNavigation 的 aboutToAppear 读取并执行
-          AppStorage.setOrCreate('pendingRoute', targetPage);
-          AppStorage.setOrCreate('pendingRouteParam', String(examId));
+        if (examId > 0) {
+          hilog.info(DOMAIN, 'testTag', 'onNewWant card click: examId=%{public}s, subjectId=%{public}s',
+            examId, subjectId);
+          // 暂存到 AppStorage，由 AppNavigation.aboutToAppear 读取并按真实窗口档位路由
+          AppStorage.setOrCreate('cardClickExamId', examId);
+          AppStorage.setOrCreate('cardClickSubjectId', subjectId);
 
           // 热启动时 windowStage 已存在，需要重新加载页面让 AppNavigation 重新触发 aboutToAppear
           // 这与第一版的 dealCardParams 中 this.onWindowStageCreate(this.windowStage) 逻辑一致
